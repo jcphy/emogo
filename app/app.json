@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "EmoGo",
+    "slug": "emogo",
+    "version": "1.0.0",
+    "scheme": "emogo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      ["expo-camera", {
+        "cameraPermission": "EmoGo uses the camera to record your short vlog.",
+        "microphonePermission": "EmoGo uses the microphone to record sound in your vlog.",
+        "recordAudioAndroid": true
+      }],
+      ["expo-location", {
+        "locationWhenInUsePermission": "EmoGo records where you are when you check in."
+      }],
+      "expo-notifications"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.jessie.emogo",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.jessie.emogo",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    }
+  }
+}

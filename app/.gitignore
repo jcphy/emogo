@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+ios/
+android/
+*.apk
+*.ipa
+.env
+.env.*
+.DS_Store
