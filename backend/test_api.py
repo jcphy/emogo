@@ -14,13 +14,14 @@ ids = []
 for i in range(4):
     when = (t0 + timedelta(hours=5 * i)).isoformat().replace("+00:00", "Z")
     sid, gid, vid = (str(uuid.uuid4()) for _ in range(3)); ids.append(vid)
-    assert c.post("/api/sentiments", json={"client_id": sid, "score": 1 + i, "label": "ok", "note": "<b>x</b>", "captured_at": when}).json()["ok"]
+    assert c.post("/api/sentiments", json={"client_id": sid, "score": 1 + i, "enjoyment": 2, "life_satisfaction": 4, "worthwhile": 5, "label": "ok", "note": "<b>x</b>", "captured_at": when}).json()["ok"]
     assert c.post("/api/gps", json={"client_id": gid, "latitude": 25.017 + i / 1e4, "longitude": 121.54, "accuracy": 8.5, "captured_at": when}).json()["ok"]
     r = c.post("/api/vlogs", data={"client_id": vid, "captured_at": when, "duration_s": "9.5"}, files={"file": ("a.mp4", b"\x00\x01video" * 100, "video/mp4")})
     assert r.status_code == 200 and not r.json()["duplicate"], r.text
 # idempotent retry
 assert c.post("/api/sentiments", json={"client_id": sid, "score": 1, "captured_at": when}).json()["duplicate"] is True
 # validation
+assert c.post("/api/sentiments", json={"client_id": "y" * 10, "score": 3, "enjoyment": 7, "captured_at": when}).status_code == 422
 assert c.post("/api/sentiments", json={"client_id": "x" * 10, "score": 9, "captured_at": when}).status_code == 422
 assert c.post("/api/gps", json={"client_id": "y" * 10, "latitude": 999, "longitude": 0, "captured_at": when}).status_code == 422
 for k in main.TYPES:

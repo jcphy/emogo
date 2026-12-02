@@ -1,7 +1,7 @@
 """EmoGo backend: FastAPI + MongoDB.
 
 Collects the three data types sent by the EmoGo app and lets TAs browse / download them:
-  sentiments  (mood score 1-5 + note)
+  sentiments  (valence/mood 1-5, enjoyment, life satisfaction, worthwhile 1-5, + note)
   gps         (latitude / longitude / accuracy)
   vlogs       (short video clips, stored as binary in MongoDB)
 
@@ -72,7 +72,11 @@ def require_export(key: Optional[str] = Query(default=None)):
 class SentimentIn(BaseModel):
     client_id: str = Field(min_length=8, max_length=64)  # uuid made on the phone -> retries never duplicate
     participant: str = Field(default="anon", max_length=64)
-    score: int = Field(ge=1, le=5)
+    score: int = Field(ge=1, le=5)  # overall mood = valence (kept as "score" so older records stay valid)
+    valence: int | None = Field(default=None, ge=1, le=5)
+    enjoyment: int | None = Field(default=None, ge=1, le=5)
+    life_satisfaction: int | None = Field(default=None, ge=1, le=5)
+    worthwhile: int | None = Field(default=None, ge=1, le=5)
     label: str = Field(default="", max_length=40)
     note: str = Field(default="", max_length=1000)
     captured_at: datetime
@@ -216,9 +220,9 @@ def export_page(key: Optional[str] = Query(default=None)):
                  else '<span class="warn">needs 3+ records spanning &gt; 12 h</span>')
         rows = _rows(kind)
         if kind == "sentiments":
-            head = "<th>time (UTC+8)</th><th>score</th><th>label</th><th>note</th><th>participant</th><th>client_id</th>"
+            head = "<th>time (UTC+8)</th><th>valence</th><th>enjoyment</th><th>life satisf.</th><th>worthwhile</th><th>label</th><th>note</th><th>participant</th><th>client_id</th>"
             body = "".join(
-                f"<tr><td>{_tpe(r['captured_at'])}</td><td>{r['score']}</td><td>{html.escape(r.get('label',''))}</td>"
+                f"<tr><td>{_tpe(r['captured_at'])}</td><td>{r['score']}</td><td>{r.get('enjoyment') or ''}</td><td>{r.get('life_satisfaction') or ''}</td><td>{r.get('worthwhile') or ''}</td><td>{html.escape(r.get('label',''))}</td>"
                 f"<td>{html.escape(r.get('note',''))}</td><td>{html.escape(r.get('participant',''))}</td>"
                 f"<td class=mono>{html.escape(r['client_id'])}</td></tr>" for r in map(_back, rows))
         elif kind == "gps":

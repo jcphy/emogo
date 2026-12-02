@@ -3,6 +3,7 @@
 // Each record has a uuid (client_id) so a retry can never create a duplicate on the server.
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as FileSystem from 'expo-file-system/legacy'
+import { File } from 'expo-file-system' // Blob-compatible file handle: Expo's fetch rejects React Native's {uri,name,type} form parts
 import * as Crypto from 'expo-crypto'
 import { API_KEY, API_URL } from './config'
 
@@ -87,7 +88,7 @@ async function send (item) {
       form.append('participant', item.payload.participant)
       form.append('captured_at', item.payload.captured_at)
       if (item.payload.duration_s != null) form.append('duration_s', String(item.payload.duration_s))
-      form.append('file', { uri: item.fileUri, name: item.client_id + '.mp4', type: 'video/mp4' })
+      form.append('file', new File(item.fileUri), item.client_id + '.mp4')
       res = await fetch(`${API_URL}/api/vlogs`, { method: 'POST', headers, body: form, signal: ctl.signal })
     } else {
       res = await fetch(`${API_URL}/api/${item.type}`, {
